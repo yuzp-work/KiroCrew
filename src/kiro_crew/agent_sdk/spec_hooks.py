@@ -253,8 +253,15 @@ def _matcher_ok(matcher: object) -> bool:
     Both are length-capped. The extra kinds are accepted here only: kiro-cli runs
     its spec's ``hooks`` itself and never reaches this conversion. The materialized
     spec has its own rule (``agent_materialization.kiro_hooks._kiro_cli_matcher_ok``),
-    which also takes an app bridge's ``@<app>:<server>`` name.
+    which also takes an app bridge's ``@<app>:<server>`` name. A matcher that is
+    none of those but a valid regular expression is accepted too
+    (:func:`_regex_matcher_ok`) and matched in regex mode.
     """
+    return _glob_matcher_ok(matcher) or _regex_matcher_ok(matcher)
+
+
+def _glob_matcher_ok(matcher: object) -> bool:
+    """A name, glob or kiro-cli kind form: matched with Crew's tool globs."""
     # circular import: agent imports hooks, which this module imports at load time.
     from kiro_crew.agent import _MAX_MATCHER_LEN, _hook_matcher_ok
 
@@ -265,6 +272,30 @@ def _matcher_ok(matcher: object) -> bool:
         and len(matcher) <= _MAX_MATCHER_LEN
         and _SPEC_MATCHER_RE.fullmatch(matcher) is not None
     )
+
+
+#: Bound on a regex tool matcher's length; the match itself is bounded at fire time
+#: (``hook_runtime.tool_identity._hook_tool_regex_matches``).
+_MAX_REGEX_MATCHER_LEN = 512
+
+
+def _regex_matcher_ok(matcher: object) -> bool:
+    """Whether *matcher* is a tool matcher written as a regular expression.
+
+    Kiro's own engine reads a hook file's ``matcher`` as a regex (AI-DLC's guard is
+    ``^(?!(?:read|fs_read|...)$)``, "every tool but the reads"). Dropping such a hook
+    would retire a guard Kiro runs, so one that compiles, is single-line and is
+    within the length cap is kept and matched in regex mode.
+    """
+    if not isinstance(matcher, str) or not matcher or len(matcher) > _MAX_REGEX_MATCHER_LEN:
+        return False
+    if any(ch in matcher for ch in "\n\r\x00"):
+        return False
+    try:
+        re.compile(matcher)
+    except (re.error, RecursionError, OverflowError):
+        return False
+    return True
 
 
 def _matcher_names_a_kas_tool(matcher: str) -> bool:
@@ -611,10 +642,12 @@ def _hook(
         # hook with no matcher would widen it to every tool.
         _reject(agent_id, event, command, "invalid matcher")
         return None
+    regex = isinstance(matcher, str) and bool(matcher) and not _glob_matcher_ok(matcher)
     if (
         event in _TOOL_EVENTS
         and isinstance(matcher, str)
         and matcher
+        and not regex
         and not _matcher_names_a_kas_tool(matcher)
     ):
         # Kept, not dropped: the matcher still meets a harness tool of that name (an
@@ -633,6 +666,7 @@ def _hook(
         name=f"{agent_id} spec hook ({event} #{index + 1})",
         event=event,
         matcher=matcher if isinstance(matcher, str) else "",
+        matcher_mode="regex" if regex else "glob",
         command=command,
         timeout=timeout,
         max_output_size=max_output_size,
