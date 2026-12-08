@@ -119,7 +119,13 @@ async def steer(self: AcpSessionHandle, message: str, *, origin: str = STEER_ORI
         return sent
     wrapped = wrap_user_message(text)
     await self._runtime.send_request(
-        "_session/steer", steer_params(self._session_id, wrapped, origin)
+        "_session/steer",
+        steer_params(
+            self._session_id,
+            wrapped,
+            origin,
+            str(getattr(self._runtime, "acp_backend", "") or ""),
+        ),
     )
     batch_guard.note_prompt(getattr(self, "_batch_window", None), text)
     # Stamped HERE, at the innermost write, because this is the one point
