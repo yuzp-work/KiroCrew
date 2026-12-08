@@ -1,3 +1,5 @@
+> **非官方分支 aidlc-edition**：这是 KiroCrew 的非官方修改版，用于在看板中运行 AWS AI-DLC。改动、安装和更新方式见 [AIDLC-EDITION.md](AIDLC-EDITION.md)。
+
 <p align="center">
   <img src="assets/banner.svg" alt="Kiro Crew. Keep work moving. Runs on your hardware, remembers across sessions, keeps working unattended.">
 </p>
