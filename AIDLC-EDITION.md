@@ -53,6 +53,28 @@ kirocrew token
 
 在 macOS 的 Safari 中，可以通过“文件 → 添加到程序坞”把看板变成程序坞里的一个独立窗口应用。
 
+## 安装 AI-DLC Studio（用于 AI-DLC workshop）
+
+[AI-DLC Studio](https://github.com/warren830/kirocrew-app-aidlc)（作者 ychchen，Apache-2.0）是第三方 KiroCrew 应用，提供 AI-DLC 的审批中心、工作流地图，并能把 AI-DLC 安装到代码仓库。本分支不内置它的代码，而是提供一个脚本，按固定版本（当前为 `v2.0.1`）从它的官方仓库安装：
+
+```bash
+cd ~/kirocrew
+bash scripts/install-aidlc-studio.sh
+```
+
+脚本会：
+
+1. 检查 Bun。AI-DLC 的引擎和会话钩子依赖 Bun；未安装时，脚本会询问是否用 Bun 官方安装程序安装。
+2. 执行 `kirocrew app install https://github.com/warren830/kirocrew-app-aidlc.git --ref v2.0.1`。已安装时不做任何修改。
+
+之后须在看板中完成：
+
+1. **Library → AI-DLC Studio → Enable**，按提示授予信任。授予之前，KiroCrew 不会运行该应用的任何代码。
+2. **AI-DLC Studio → Settings → About → Bun executable**，确认显示 Bun 的路径和 “AI-DLC conversations can run Bun”；否则点击 “Make Bun available to conversations”。
+3. 在代码仓库中运行预检、安装 AI-DLC，然后创建第一个 intent。
+
+使用 Studio 运行 AI-DLC 还需要已登录的 `kiro-cli` 和付费的 Kiro 订阅。
+
 ## 在 AI-DLC 项目中使用
 
 1. 项目里需要已经装好 AI-DLC 的 Kiro 发行版（项目根目录下有 `.kiro/hooks/aidlc-*.json`）。
