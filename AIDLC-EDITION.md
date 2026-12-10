@@ -8,12 +8,14 @@
 
 | 修改 | 对应官方问题 | 作用 |
 |---|---|---|
-| 运行项目文件夹自带的 `.kiro/hooks/*.json` | PR [#46918](https://github.com/kirodotdev/KiroCrew/pull/46918)（官方尚未合并） | 在看板里对某个项目文件夹点 **Turn on**（或该文件夹已被 kiro-cli 信任）后，文件夹里的钩子会在看板会话中运行 |
-| 支持用正则表达式写的工具匹配规则 | Issue [#46900](https://github.com/kirodotdev/KiroCrew/issues/46900)（官方尚未修复） | AI-DLC 的 `aidlc-guard-tool-call`（记录文件写入、守住审批）和 `aidlc-log-subagent` 两个钩子不再被丢弃 |
+| 支持用正则表达式写的工具匹配规则 | Issue [#46900](https://github.com/kirodotdev/KiroCrew/issues/46900)，修复 PR [#49372](https://github.com/kirodotdev/KiroCrew/pull/49372)（官方尚未合并） | AI-DLC 的 `aidlc-guard-tool-call`（记录文件写入、守住审批）和 `aidlc-log-subagent` 两个钩子不再被丢弃 |
+| KAS 的宿主提示以通知形式发送 | 无 | 宿主提示不会被 AI-DLC 当成真人的回复 |
 
-正则规则的匹配放在一个独立子进程里执行，2 秒超时；规则无效、过长或超时，该钩子不执行。带正则规则的文件夹里，所有工具调用都不再自动批准，而是先交给 Crew 的审批逻辑决定。
+运行项目文件夹自带的 `.kiro/hooks/*.json`（PR [#46918](https://github.com/kirodotdev/KiroCrew/pull/46918)）已合入官方 `main`，本分支直接包含它。
 
-官方合并这两项后，本分支会合回官方 `main`，届时会提示切回官方版本。
+正则规则只对钩子文件里的钩子生效，Hooks 页面保存的钩子仍按通配符匹配。匹配复用 Crew 现有的限时正则检查，在独立子进程里执行，2 秒超时；规则无效、过长或超时，该钩子不执行。匹配结果按（规则，工具名）缓存，每个组合只启动一次子进程。`web` 这类工具类别标签不参与正则匹配。带正则 PreToolUse 规则的文件夹里，所有工具调用都不再自动批准，而是先交给 Crew 的审批逻辑决定。
+
+官方合并 PR #49372 后，本分支会合回官方 `main`，届时会提示切回官方版本。
 
 ## 安装要求
 
@@ -105,7 +107,7 @@ bash install.sh
 kirocrew restart
 ```
 
-切回后，项目文件夹自带的钩子和正则匹配规则不再生效，AI-DLC 在看板会话中会停在需要记录“真人回复”或文件写入的地方。
+切回后，项目文件夹自带的钩子仍会运行，但用正则表达式写的工具匹配规则会被丢弃，AI-DLC 在看板会话中会停在需要文件写入记录的 review 步骤之前。
 
 ## 卸载
 
