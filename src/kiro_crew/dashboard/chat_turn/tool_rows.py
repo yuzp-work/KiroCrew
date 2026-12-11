@@ -19,6 +19,7 @@ from kiro_crew.dashboard.chat_utils import (
     tighten_replacement_to_restricted_original,
 )
 from kiro_crew.dashboard.engine_fallback import hook_session_model
+from kiro_crew.dashboard.pending_tool_input import note_pending_tool_input
 from kiro_crew.dashboard.slack_reconnect_wait import wait_for_slack_reconnect
 from kiro_crew.dashboard.state import row_mid
 from kiro_crew.memory_stores import UnknownMemoryStore
@@ -738,6 +739,7 @@ async def _on_tool_call(turn: _ChatTurn, event) -> None:
             turn._pending_tool_ids.pop(event.tool_call_id, None)
         else:
             turn._pending_tool_ids[event.tool_call_id] = _post_identity
+        note_pending_tool_input(turn, event, initial=True)
         # The claim key binds the tool to the arguments of the call that
         # parked the record. Use identities from the wire, before rendering.
         _claude_stamp = event.claude_mcp_tool_name

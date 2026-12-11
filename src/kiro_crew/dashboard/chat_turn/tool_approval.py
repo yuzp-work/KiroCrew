@@ -20,6 +20,7 @@ from kiro_crew.dashboard.deny_override import (
     override_offer_key,
     slot_deny_waivers,
 )
+from kiro_crew.dashboard.pending_tool_input import note_pending_tool_input
 from kiro_crew.dashboard.state import DENY_CAUSE_POLICY
 from kiro_crew.deny_guidance import (
     DENY_CLASS_AWS_CREDENTIAL,
@@ -661,6 +662,7 @@ async def _on_permission_request(turn: _ChatTurn, event) -> Literal[_Flow.CONTIN
         )
         if _post_identity is not None:
             turn._pending_tool_ids[event.tool_call_id] = _post_identity
+        note_pending_tool_input(turn, event, initial=False)
         # A backend may name the tool only on its permission request; a
         # ``session_send`` it names picks up its delivery receipt on its result.
         from kiro_crew.dashboard import session_send_receipts

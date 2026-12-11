@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 from typing import TYPE_CHECKING, Any
 
+from kiro_crew.dashboard.pending_tool_input import pop_pending_tool_input
 from kiro_crew.dashboard.state import row_mid
 
 if TYPE_CHECKING:
@@ -978,6 +979,8 @@ async def _on_tool_result(turn: _ChatTurn, event) -> None:
         # The spec's own hooks match a tool in kiro-cli's names, which KAS's
         # call title is not; the id the turn learned for the call names it.
         _post_identity = turn._pending_tool_ids.pop(event.tool_call_id, None)
+        # kiro-cli hands postToolUse the call's input too; the result frame has none.
+        _post_input = pop_pending_tool_input(turn, event.tool_call_id)
         try:
             from kiro_crew.hook_output import bounded_hook_output, spec_hook_output
 
@@ -998,6 +1001,7 @@ async def _on_tool_result(turn: _ChatTurn, event) -> None:
                 turn,
                 HOOK_EVENT_POST_TOOL_USE,
                 tool_name=_tool_name,
+                tool_input=_post_input,
                 tool_response=bounded_hook_output(_redacted_out),
                 extra_hooks_tool_response=spec_hook_output(_spec_out, _spec_cut),
                 tool_id=(_post_identity.tool_id or None) if _post_identity else None,
