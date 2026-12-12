@@ -36,6 +36,9 @@
 #             Let pip compile a dependency that has no prebuilt wheel for this
 #             host (needs a C toolchain and -dev headers). By default the
 #             install uses prebuilt wheels only and refuses instead of building.
+#   KIROCREW_SKIP_DESKTOP_APP=1
+#             On macOS, do not ask to build the desktop app (aidlc-edition:
+#             the workshop setup script runs this installer unattended).
 #   KIROCREW_PREBUILT_FRONTEND=1
 #             Skip the dashboard build when src/kiro_crew/static/dist already holds
 #             one built from this clone's website/ tree (its build-id.json says so).
@@ -761,7 +764,8 @@ ln -sf "$_venv/bin/kirocrew" "$HOME/.local/bin/kirocrew"
 ok "Symlinked kirocrew → ~/.local/bin/kirocrew"
 
 # ── Desktop App (macOS only) ──
-if [ "$(uname)" = "Darwin" ] && has node && [ -d "$KIROCREW_APP_DIR/electron" ]; then
+if [ "$(uname)" = "Darwin" ] && has node && [ -d "$KIROCREW_APP_DIR/electron" ] \
+    && [ "${KIROCREW_SKIP_DESKTOP_APP:-0}" != "1" ]; then
     printf "\n  Install KiroCrew desktop app to ~/Applications? [Y/n] "
     read -r _install_app < /dev/tty
     case "${_install_app:-Y}" in
