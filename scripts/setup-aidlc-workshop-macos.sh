@@ -102,7 +102,7 @@ bun_ver="$(version_of bun --version)"
 if [ -n "$bun_ver" ] && [ "$(version_ge "$bun_ver" "$BUN_MIN")" = 1 ]; then
     skip "Bun $bun_ver"
 elif [ -n "$bun_ver" ]; then
-    info "Bun $bun_ver 低于 $BUN_MIN，正在升级……"
+    info "Bun $bun_ver 低于 ${BUN_MIN}，正在升级……"
     bun upgrade >>"$LOG" 2>&1 || die "Bun 升级失败。"
     ok "Bun $(version_of bun --version)"
 else
@@ -127,7 +127,7 @@ kiro_ver="$(version_of kiro-cli --version)"
 if [ -n "$kiro_ver" ] && [ "$(version_ge "$kiro_ver" "$KIRO_CLI_MIN")" = 1 ]; then
     skip "Kiro CLI $kiro_ver"
 else
-    [ -z "$kiro_ver" ] || info "Kiro CLI $kiro_ver 低于 $KIRO_CLI_MIN，正在重新安装……"
+    [ -z "$kiro_ver" ] || info "Kiro CLI $kiro_ver 低于 ${KIRO_CLI_MIN}，正在重新安装……"
     info "正在安装 Kiro CLI……"
     curl -fsSL https://cli.kiro.dev/install | bash >>"$LOG" 2>&1 || die "Kiro CLI 安装失败。"
     hash -r
@@ -155,10 +155,10 @@ if [ -d "$KIROCREW_DIR/.git" ]; then
     branch="$(git -C "$KIROCREW_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
     case "$origin" in
         "$KIROCREW_REPO" | "${KIROCREW_REPO%.git}") ;;
-        *) die "$KIROCREW_DIR 已存在，但不是 aidlc-edition 的代码（origin=$origin）。请先改名或移走该目录，再重新运行本脚本。" ;;
+        *) die "$KIROCREW_DIR 已存在，但不是 aidlc-edition 的代码（origin=${origin}）。请先改名或移走该目录，再重新运行本脚本。" ;;
     esac
     [ "$branch" = "$KIROCREW_BRANCH" ] \
-        || die "$KIROCREW_DIR 当前在 $branch 分支，不是 $KIROCREW_BRANCH。请先处理该目录，再重新运行本脚本。"
+        || die "$KIROCREW_DIR 当前在 $branch 分支，不是 ${KIROCREW_BRANCH}。请先处理该目录，再重新运行本脚本。"
     [ -z "$(git -C "$KIROCREW_DIR" status --porcelain --untracked-files=no)" ] \
         || die "$KIROCREW_DIR 有未提交的修改，脚本不会覆盖。请先处理这些修改，再重新运行本脚本。"
     before="$(git -C "$KIROCREW_DIR" rev-parse HEAD)"
@@ -191,7 +191,7 @@ if [ "$need_build" = 1 ]; then
     if [ -n "$node_ver" ] && [ "$(version_ge "$node_ver" "$NODE_MIN")" = 1 ]; then node_ok=1; fi
     install_args="--no-kas"
     if [ "$py_ok" = 1 ] && [ "$node_ok" = 1 ]; then
-        info "使用本机已有的 Python 和 Node.js $node_ver。"
+        info "使用本机已有的 Python 和 Node.js ${node_ver}。"
     else
         info "本机缺少 Python 3.12+ 或 Node.js $NODE_MIN+，由安装程序自动下载（不需要管理员权限）。"
         install_args="$install_args --mise"

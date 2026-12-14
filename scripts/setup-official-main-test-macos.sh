@@ -102,7 +102,7 @@ printf '%s安装日志：%s%s\n' "$D" "$LOG" "$N"
 
 # ── Refuse to mix with another Kiro Crew on this account ──
 if [ -f "$PLIST" ] && ! grep -qF "$KIROCREW_DIR" "$PLIST" "$LAUNCHER" 2>/dev/null; then
-    die "这台 Mac 上已注册了另一份 Kiro Crew 的后台服务（不是 $KIROCREW_DIR）。请先按上一版的卸载步骤移除它，再重新运行本脚本。"
+    die "这台 Mac 上已注册了另一份 Kiro Crew 的后台服务（不是 ${KIROCREW_DIR}）。请先按上一版的卸载步骤移除它，再重新运行本脚本。"
 fi
 if [ -d "$HOME/kirocrew/.git" ]; then
     warn "发现 ~/kirocrew（上一版 aidlc-edition 的代码）。它不影响本次测试，但两份 Kiro Crew 共用 ~/.kiro/crew 数据目录，建议测试前先卸载。"
@@ -152,7 +152,7 @@ bun_ver="$(version_of bun --version)"
 if [ -n "$bun_ver" ] && [ "$(version_ge "$bun_ver" "$BUN_MIN")" = 1 ]; then
     skip "Bun $bun_ver"
 elif [ -n "$bun_ver" ]; then
-    info "Bun $bun_ver 低于 $BUN_MIN，正在升级……"
+    info "Bun $bun_ver 低于 ${BUN_MIN}，正在升级……"
     bun upgrade >>"$LOG" 2>&1 || die "Bun 升级失败。"
     ok "Bun $(version_of bun --version)"
 else
@@ -174,7 +174,7 @@ aidlc_line="$(aidlc --version 2>/dev/null || true)"
 case "$aidlc_line" in
     "aidlc $AIDLC_VERSION "*) skip "$aidlc_line" ;;
     *)
-        [ -z "$aidlc_line" ] || info "当前为 $aidlc_line，正在切换到 $AIDLC_VERSION……"
+        [ -z "$aidlc_line" ] || info "当前为 ${aidlc_line}，正在切换到 ${AIDLC_VERSION}……"
         if [ -n "$aidlc_line" ] && aidlc use "$AIDLC_VERSION" >>"$LOG" 2>&1; then
             ok "已切换到已安装的 $AIDLC_VERSION"
         else
@@ -188,7 +188,7 @@ case "$aidlc_line" in
         aidlc_line="$(aidlc --version 2>/dev/null || true)"
         case "$aidlc_line" in
             "aidlc $AIDLC_VERSION "*) ok "$aidlc_line" ;;
-            *) die "安装后 aidlc --version 输出为“$aidlc_line”，不是 $AIDLC_VERSION。" ;;
+            *) die "安装后 aidlc --version 输出为“${aidlc_line}”，不是 ${AIDLC_VERSION}。" ;;
         esac
         ;;
 esac
@@ -201,9 +201,9 @@ if [ -d "$KIROCREW_DIR/.git" ]; then
     branch="$(git -C "$KIROCREW_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
     case "$origin" in
         "$KIROCREW_REPO" | "${KIROCREW_REPO%.git}") ;;
-        *) die "$KIROCREW_DIR 已存在，但不是官方仓库（origin=$origin）。请先改名或移走该目录。" ;;
+        *) die "$KIROCREW_DIR 已存在，但不是官方仓库（origin=${origin}）。请先改名或移走该目录。" ;;
     esac
-    [ "$branch" = "$KIROCREW_BRANCH" ] || die "$KIROCREW_DIR 当前在 $branch 分支，不是 $KIROCREW_BRANCH。"
+    [ "$branch" = "$KIROCREW_BRANCH" ] || die "$KIROCREW_DIR 当前在 $branch 分支，不是 ${KIROCREW_BRANCH}。"
     [ -z "$(git -C "$KIROCREW_DIR" status --porcelain --untracked-files=no)" ] \
         || die "$KIROCREW_DIR 有未提交的修改，脚本不会覆盖。"
     before="$(git -C "$KIROCREW_DIR" rev-parse HEAD)"
@@ -221,7 +221,7 @@ else
     need_build=1
 fi
 git -C "$KIROCREW_DIR" merge-base --is-ancestor "$REQUIRED_COMMIT" HEAD 2>/dev/null \
-    || die "$KIROCREW_DIR 的 main 不包含 PR #52020（$REQUIRED_COMMIT），无法进行本测试。"
+    || die "$KIROCREW_DIR 的 main 不包含 PR #52020（${REQUIRED_COMMIT}），无法进行本测试。"
 ok "main 已包含 PR #52020"
 if [ ! -x "$KIROCREW_DIR/.venv/bin/kirocrew" ] \
     || [ "$(readlink "$HOME/.local/bin/kirocrew" 2>/dev/null)" != "$KIROCREW_DIR/.venv/bin/kirocrew" ]; then
@@ -241,7 +241,7 @@ if [ "$need_build" = 1 ]; then
     if [ -n "$node_ver" ] && [ "$(version_ge "$node_ver" "$NODE_MIN")" = 1 ]; then node_ok=1; fi
     install_args="--no-kas"
     if [ "$py_ok" = 1 ] && [ "$node_ok" = 1 ]; then
-        info "使用本机已有的 Python 和 Node.js $node_ver。"
+        info "使用本机已有的 Python 和 Node.js ${node_ver}。"
     else
         info "本机缺少 Python 3.12+ 或 Node.js $NODE_MIN+，由安装程序自动下载（不需要管理员权限）。"
         install_args="$install_args --mise"
@@ -320,5 +320,5 @@ if [ "$studio_enabled" != '"enabled": true' ]; then
 else
     info "1. AI-DLC Studio 已启用。"
 fi
-info "2. 按测试指南第五章操作：在 Studio 登记 $TEST_PROJECT，在看板会话中运行 /aidlc。"
+info "2. 按测试指南第五章操作：在 Studio 登记 ${TEST_PROJECT}，在看板会话中运行 /aidlc。"
 printf '\n  %s新打开的终端才会带上 PATH 的修改。%s\n' "$D" "$N"
